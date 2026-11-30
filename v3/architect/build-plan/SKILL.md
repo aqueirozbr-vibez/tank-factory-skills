@@ -8,7 +8,7 @@ license: CC-BY-4.0 · © 2026 Tank Factory
 
 | Hat | Stage | Writes | Code gate | Approver |
 | --- | --- | --- | --- | --- |
-| Architect | context build (`brief_to_backlog/*`), revision | `specs/00-build-plan.md` and `units[]` in the envelope | acyclic; one boundary per unit; units per brief within the project setting (default 60); a build phase per unit | tech lead, after the Critic (Spec) scores the plan |
+| Architect | context build (`brief_to_backlog/*`), revision | `specs/00-build-plan.md` and `units[]` in the envelope | acyclic; one boundary per unit; a build phase per unit; a unit count limit only when the project sets one (there is no default) | tech lead, after the Critic (Spec) scores the plan |
 
 The plan is where documents become work. Code turns each unit into one tracker item with its scenarios as acceptance criteria; the Planner then writes one spec per unit, reading only that unit's entry and the PRD and TRD sections it cites. So a unit must be **buildable alone**: one boundary, one result someone can verify, and everything it needs already merged by an earlier unit.
 
@@ -25,10 +25,10 @@ The plan is where documents become work. Code turns each unit into one tracker i
 3. **Order them.** A unit depends only on lower-numbered units. Done when every dependency points backwards and no unit's phase is earlier than a phase it depends on.
 4. **Give each unit its proof**: the verifiable result in one sentence, and a verify list of checks a person or a test can run. Attach each non-manual scenario to the unit whose merge makes it pass. Done when every `SC-` id is attached to a unit.
 5. **List the packages** each unit needs as `name@version`, and collect them per build phase. Agents never install anything: code opens one dependency PR per phase from this list.
-6. **Self-check.** `python3 scripts/lint_build_plan.py specs/00-build-plan.md --prd docs/prd/<product>.md --trd docs/trd/<product>.md [--max-units 60]`. Done at 0 fail.
+6. **Self-check.** `python3 scripts/lint_build_plan.py specs/00-build-plan.md --prd docs/prd/<product>.md --trd docs/trd/<product>.md [--max-units <n>]`. Pass `--max-units` only when the project sets a limit; there is no default. Done at 0 fail.
 7. **Emit the units.** `python3 scripts/lint_build_plan.py specs/00-build-plan.md --emit-units` prints the envelope's `units[]`; copy it unchanged, so the tracker items match the document.
 
-More than the unit limit means the brief is too large for one plan: set `status: needs_human` and say where to split it.
+**The unit count is a result, not a target.** It follows from the size of a unit. A plan averages about 60 units; a product with many boundaries, sources or screens has more, and a small one has fewer. Never merge units past the size guide to lower the count, and never split one to raise it. Only when the project sets a limit and the plan exceeds it: set `status: needs_human` and say where to split the brief.
 
 ## Shape
 
@@ -56,6 +56,7 @@ Each unit carries these labelled lines:
 
 ## What makes a good cut
 
+- **Size decides the count.** Cut each unit to the size guide and let the total be what it is. A unit merged from several results to save a number is harder to specify, review and verify than the units it replaced.
 - **Vertical before complete.** Reach end to end early with a narrow slice, then widen; a plan that builds a whole layer first proves nothing until the last unit.
 - **Contracts first.** The unit that defines a type, a table or a client lands before the units that use it, so both sides build against something merged.
 - **No unit without a proof.** If the verifiable result is "the code exists", merge it into the unit that uses it.
@@ -68,7 +69,7 @@ For an initiative or a change request, append units after the highest existing n
 
 ## Checklist the tech lead signs
 
-- Build plan acyclic, one boundary per unit, units per brief within the project setting.
+- Build plan acyclic, one boundary per unit, every unit within the size guide. The unit count is reported, and it is checked against a limit only when the project sets one.
 - Every requirement and every success criterion is carried by a unit.
 
 ## Limits
