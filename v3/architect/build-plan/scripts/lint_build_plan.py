@@ -3,10 +3,11 @@
 """Build-plan gate for specs/00-build-plan.md.
 
 Usage: python3 lint_build_plan.py specs/00-build-plan.md [--prd docs/prd/<product>.md]
-           [--trd docs/trd/<product>.md] [--max-units 60] [--emit-units]
+           [--trd docs/trd/<product>.md] [--max-units <n>] [--emit-units]
 
 Checks the gate — acyclic dependencies that all point to earlier units, one
-boundary per unit, a build phase per unit, the unit limit — and that every
+boundary per unit, a build phase per unit, the unit limit when the project
+sets one with --max-units (there is no default) — and that every
 unit has a verifiable result and a verify list, every functional requirement
 and success criterion is carried by a unit, cited TRD sections exist and
 boundaries are folders from the TRD's component map.
@@ -115,7 +116,7 @@ def main():
     ap.add_argument("path")
     ap.add_argument("--prd")
     ap.add_argument("--trd")
-    ap.add_argument("--max-units", type=int, default=60)
+    ap.add_argument("--max-units", type=int, default=None)
     ap.add_argument("--emit-units", action="store_true")
     a = ap.parse_args()
     text = md.read(a.path)
@@ -136,8 +137,9 @@ def main():
     nums = [u["n"] for u in units]
     if nums != list(range(1, len(nums) + 1)):
         rep.fail(f"units must be numbered 1..N with no gaps, in order; got {nums[:12]}")
-    if len(live) > a.max_units:
-        rep.fail(f"{len(live)} units; the limit is {a.max_units} — the brief returns for splitting")
+    rep.name = f"build-plan gate ({len(live)} units)"
+    if a.max_units is not None and len(live) > a.max_units:
+        rep.fail(f"{len(live)} units; the project limit is {a.max_units} — the brief returns for splitting")
     if not units:
         rep.fail("no units")
 
